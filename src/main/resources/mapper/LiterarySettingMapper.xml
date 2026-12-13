@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ltd.newbee.mall.dao.LiterarySettingMapper">
+    <resultMap id="BaseResultMap" type="ltd.newbee.mall.entity.LiterarySetting">
+        <id column="setting_id" jdbcType="BIGINT" property="settingId"/>
+        <result column="setting_key" jdbcType="VARCHAR" property="settingKey"/>
+        <result column="setting_value" jdbcType="VARCHAR" property="settingValue"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        setting_id, setting_key, setting_value, update_time
+    </sql>
+
+    <select id="selectAllSettings" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_literary_setting
+        order by setting_id
+    </select>
+
+    <insert id="upsert">
+        insert into tb_literary_setting (setting_key, setting_value)
+        values (#{settingKey}, #{settingValue})
+        on duplicate key update setting_value = values(setting_value)
+    </insert>
+</mapper>

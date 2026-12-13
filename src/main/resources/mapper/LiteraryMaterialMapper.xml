@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ltd.newbee.mall.dao.LiteraryMaterialMapper">
+    <resultMap id="BaseResultMap" type="ltd.newbee.mall.entity.LiteraryMaterial">
+        <id column="material_id" jdbcType="BIGINT" property="materialId"/>
+        <result column="material_type" jdbcType="TINYINT" property="materialType"/>
+        <result column="title" jdbcType="VARCHAR" property="title"/>
+        <result column="content" jdbcType="LONGVARCHAR" property="content"/>
+        <result column="is_deleted" jdbcType="TINYINT" property="isDeleted"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        material_id, material_type, title, content, is_deleted, create_time, update_time
+    </sql>
+
+    <select id="selectMaterialList" parameterType="Map" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_literary_material
+        <where>
+            is_deleted = 0
+            <if test="materialType != null">
+                and material_type = #{materialType}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (title like concat('%', #{keyword}, '%') or content like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by update_time desc
+        <if test="start != null and limit != null">
+            limit #{start},#{limit}
+        </if>
+    </select>
+
+    <select id="getTotalMaterials" parameterType="Map" resultType="int">
+        select count(*)
+        from tb_literary_material
+        <where>
+            is_deleted = 0
+            <if test="materialType != null">
+                and material_type = #{materialType}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (title like concat('%', #{keyword}, '%') or content like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_literary_material
+        where material_id = #{materialId,jdbcType=BIGINT}
+    </select>
+
+    <insert id="insertSelective" parameterType="ltd.newbee.mall.entity.LiteraryMaterial" useGeneratedKeys="true" keyProperty="materialId">
+        insert into tb_literary_material
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="materialType != null">
+                material_type,
+            </if>
+            <if test="title != null">
+                title,
+            </if>
+            <if test="content != null">
+                content,
+            </if>
+            <if test="isDeleted != null">
+                is_deleted,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="materialType != null">
+                #{materialType,jdbcType=TINYINT},
+            </if>
+            <if test="title != null">
+                #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="content != null">
+                #{content,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="isDeleted != null">
+                #{isDeleted,jdbcType=TINYINT},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="ltd.newbee.mall.entity.LiteraryMaterial">
+        update tb_literary_material
+        <set>
+            <if test="materialType != null">
+                material_type = #{materialType,jdbcType=TINYINT},
+            </if>
+            <if test="title != null">
+                title = #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="content != null">
+                content = #{content,jdbcType=LONGVARCHAR},
+            </if>
+        </set>
+        where material_id = #{materialId,jdbcType=BIGINT}
+    </update>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from tb_literary_material
+        where material_id = #{materialId,jdbcType=BIGINT}
+    </delete>
+
+    <select id="selectMaterialCount" resultType="int">
+        select count(*) from tb_literary_material where is_deleted = 0
+    </select>
+</mapper>

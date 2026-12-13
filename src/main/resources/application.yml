@@ -6,11 +6,11 @@ spring:
 
     driver-class-name: com.mysql.cj.jdbc.Driver
 
-    url: ${MYSQL_URL:jdbc:mysql://localhost:3306/newbee_mall_db_v2}
+    url: ${MYSQL_URL:jdbc:mysql://localhost:33060/newbee_mall_db_v2}
 
     username: ${MYSQL_USER:root}
 
-    password: ${MYSQL_PASSWORD:nyh123}
+    password: ${MYSQL_PASSWORD:11111}
 
 
 server:

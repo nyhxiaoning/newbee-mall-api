@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ltd.newbee.mall.dao.LiteraryTagMapper">
+    <resultMap id="BaseResultMap" type="ltd.newbee.mall.entity.LiteraryTag">
+        <id column="tag_id" jdbcType="BIGINT" property="tagId"/>
+        <result column="doc_id" jdbcType="BIGINT" property="docId"/>
+        <result column="tag_name" jdbcType="VARCHAR" property="tagName"/>
+        <result column="tag_color" jdbcType="VARCHAR" property="tagColor"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+    </resultMap>
+    <sql id="Base_Column_List">
+        tag_id, tag_name, tag_color, create_time
+    </sql>
+
+    <select id="selectAllTags" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_literary_tag
+        order by create_time desc
+    </select>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Long" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_literary_tag
+        where tag_id = #{tagId,jdbcType=BIGINT}
+    </select>
+
+    <select id="selectByTagName" parameterType="java.lang.String" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from tb_literary_tag
+        where tag_name = #{tagName,jdbcType=VARCHAR}
+    </select>
+
+    <insert id="insertSelective" parameterType="ltd.newbee.mall.entity.LiteraryTag" useGeneratedKeys="true" keyProperty="tagId">
+        insert into tb_literary_tag
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="tagName != null">
+                tag_name,
+            </if>
+            <if test="tagColor != null">
+                tag_color,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="tagName != null">
+                #{tagName,jdbcType=VARCHAR},
+            </if>
+            <if test="tagColor != null">
+                #{tagColor,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="ltd.newbee.mall.entity.LiteraryTag">
+        update tb_literary_tag
+        <set>
+            <if test="tagName != null">
+                tag_name = #{tagName,jdbcType=VARCHAR},
+            </if>
+            <if test="tagColor != null">
+                tag_color = #{tagColor,jdbcType=VARCHAR},
+            </if>
+        </set>
+        where tag_id = #{tagId,jdbcType=BIGINT}
+    </update>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Long">
+        delete from tb_literary_tag
+        where tag_id = #{tagId,jdbcType=BIGINT}
+    </delete>
+
+    <select id="selectTagsByDocIds" resultMap="BaseResultMap">
+        select t.doc_id, tg.tag_id, tg.tag_name, tg.tag_color
+        from tb_literary_doc_tag t
+        inner join tb_literary_tag tg on t.tag_id = tg.tag_id
+        where t.doc_id in
+        <foreach collection="docIds" item="docId" open="(" separator="," close=")">
+            #{docId}
+        </foreach>
+        order by t.doc_id, tg.create_time desc
+    </select>
+</mapper>
